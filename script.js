@@ -1,8 +1,14 @@
 'use strict';
-const SUPABASE_URL = "zwljssmzxggnnfekcctq";
+const SUPABASE_URL = "https://zwljssmzxggnnfekcctq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_SMRui7UE6ztfS1Z-zg8oIQ_g6DB3MM2";
 const supabaseClient = window.supabase && /^https:\/\/.+/.test(SUPABASE_URL) && !SUPABASE_KEY.startsWith('YOUR_')
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{detectSessionInUrl:false}})
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    })
   : null;
 
 (() => {
@@ -497,8 +503,8 @@ const jarShape = (g, x, y) => g.shape === 'Flower'
   : `<path transform="translate(${x - 16} ${y - 16}) scale(.5)" d="M32 56C-6 32 8 6 22 10c6 2 9 6 10 9 1-3 4-7 10-9C56 6 70 32 32 56Z" fill="${esc(g.color)}" stroke="#fff" stroke-width="3"/>`;
 function jarView() {
   const items = S.gratitude.slice(-48);
-  return title('Gratitude Jar', `${S.gratitude.length} good things collected`) + `<div class="row center">${btn('＋ Add a good moment','grat',{},'primary')}</div>
-  <svg class="jar" viewBox="0 0 300 380" aria-label="Gratitude jar"><rect x="30" y="55" width="240" height="318" rx="48" fill="#e8f6ff" fill-opacity=".7" stroke="#a9d4ff" stroke-width="5"/><rect x="60" y="14" width="180" height="42" rx="14" fill="#f48fb1"/><rect x="50" y="50" width="200" height="16" rx="8" fill="#ffc2d6"/><g transform="translate(118 36)">${ART.bow}</g>
+  return title('Gratitude Jar', `${S.gratitude.length} good things collected`) + `<div class="row center">${btn('＋ Add a good moment','grat',{},'primary')}</div>` +
+    ` <svg class="jar" viewBox="0 0 300 380" aria-label="Gratitude jar"><rect x="30" y="55" width="240" height="318" rx="48" fill="#e8f6ff" fill-opacity=".7" stroke="#a9d4ff" stroke-width="5"/><rect x="60" y="14" width="180" height="42" rx="14" fill="#f48fb1"/><rect x="50" y="50" width="200" height="16" rx="8" fill="#ffc2d6"/><g transform="translate(118 36)">${ART.bow}</g>
   ${items.map((g, i) => `<g data-a="grat" data-id="${esc(g.id)}" tabindex="0" role="button"><title>${esc(g.date)}: ${esc(g.text)}</title>${jarShape(g, 62 + (i % 6) * 34 + (Math.floor(i / 6) % 2) * 8, 348 - Math.floor(i / 6) * 31)}</g>`).join('')}
   <path d="M46 100q-4 110 4 220" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/></svg>` +
     card('Previous entries', [...S.gratitude].sort((a, b) => b.date.localeCompare(a.date)).map(g => `<div class="row"><span style="color:${esc(g.color)};font-size:1.5rem">${g.shape === 'Flower' ? '✿' : '♥'}</span><span class="grow"><b>${esc(g.date)}</b> ${esc(g.text)}</span>${btn('✏️','grat',{id:g.id},'','Edit or delete')}</div>`).join('') || empty('Your jar is waiting for its first happy moment.'));
@@ -998,13 +1004,23 @@ async function sync() {
     if (syncAgain) { syncAgain = false; queueSync(); }
   }
 }
+
 function cloudCard() {
   if (!supabaseClient) return card('Cloud sync ☁️', `<p class="muted">${window.supabase ? 'Add your Supabase URL and key at the top of script.js.' : 'The Supabase library did not load. Check your internet connection.'}</p><p class="muted">Your planner keeps saving on this device.</p>`);
-  if (!cloudId) return card('Cloud sync ☁️', `<div class="row"><input type="email" class="grow" id="cloudMail" placeholder="Email" autocomplete="username" aria-label="Email"></div><div class="row"><input type="password" class="grow" id="cloudPass" data-cloud="1" placeholder="Password" autocomplete="current-password" aria-label="Password"></div>${btn('Sign in','cloudLogin',{},'primary')}`);
+  if (!cloudId) return card('Cloud sync ☁️', `<div class="row"><input type="email" class="grow" id="cloudMail" placeholder="Email" autocomplete="username" aria-label="Email"></div><div class="row"><input type="password" class="grow" id="cloudPass" data-cloud="1" placeholder="Password" autocomplete="current-password" aria-label="Password"></div><div class="row">${btn('Sign in','cloudLogin',{},'primary')}${btn('Create account','cloudSignup')}</div>`);
   return card('Cloud sync ☁️', `<p>Signed in as <b>${esc(cloudEmail)}</b></p><p class="muted" id="cloudStatus">${esc(cloudStatus)}</p><div class="row">${btn('🔄 Sync now','cloudSync',{},'primary')}${btn('Sign out','cloudLogout')}</div>`);
 }
 function startSync() {
   if (!supabaseClient) return;
+  supabaseClient.auth.getSession().then(({ data }) => {
+    const s = data?.session;
+    if (s?.user) {
+      cloudId = s.user.id;
+      cloudEmail = s.user.email || '';
+      if (route === 'settings') render(true);
+      setTimeout(sync, 0);
+    }
+  });
   supabaseClient.auth.onAuthStateChange((event, session) => {
     const next = session?.user.id || '';
     if (next === cloudId) return;
@@ -1041,6 +1057,15 @@ const ACT = {
     document.activeElement?.blur();
     const {error} = await supabaseClient.auth.signInWithPassword({email, password});
     toast(error ? 'Sign in failed: ' + error.message : 'Signed in ♡');
+  },
+  cloudSignup:async () => {
+    const email = $('#cloudMail').value.trim(), password = $('#cloudPass').value;
+    if (!email || !password) return toast('Enter your email and password');
+    if (password.length < 6) return toast('Password must be at least 6 characters');
+    document.activeElement?.blur();
+    const {data, error} = await supabaseClient.auth.signUp({email, password});
+    if (error) return toast('Sign up failed: ' + error.message);
+    toast(data.session ? 'Account created & signed in ♡' : 'Check your email to confirm your account');
   },
   cloudLogout:async () => { await supabaseClient.auth.signOut({scope:'local'}); toast('Signed out. Your data stays on this device.'); },
   cloudSync:() => { declined = false; return sync(); },
