@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My 2027 Story — A Digital Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="top">
+    <div class="bar">
+      <button data-a="go" data-to="cover" title="Home (cover)" aria-label="Home">🏠</button>
+      <button data-a="back" title="Go back" aria-label="Back">↩</button>
+      <button data-a="step" data-d="-1" title="Previous page" aria-label="Previous page">‹</button>
+      <button data-a="step" data-d="1" title="Next page" aria-label="Next page">›</button>
+      <strong class="brand">My 2027 Story 🎀</strong>
+      <span id="saved" role="status">✓ Saved</span>
+      <select id="quick" title="Quick menu" aria-label="Quick menu"></select>
+      <form id="searchForm" role="search">
+        <input id="q" type="search" placeholder="Search notes, goals, tasks" aria-label="Search">
+        <button title="Search">🔍</button>
+      </form>
+      <button data-a="go" data-to="settings" title="Settings and backup" aria-label="Settings">⚙️</button>
+    </div>
+    <nav id="nav" aria-label="Sections"></nav>
+  </header>
+
+  <aside id="months" aria-label="Months"></aside>
+
+  <main id="sheet">
+    <div id="page"></div>
+    <canvas id="draw" aria-label="Drawing layer"></canvas>
+    <div id="stickers"></div>
+  </main>
+
+  <div id="tools">
+    <div id="modes" role="group" aria-label="Mode">
+      <button data-a="mode" data-m="view" title="Browse: scroll and tap without typing">✋ Browse</button>
+      <button data-a="mode" data-m="write" title="Write and type on the page">✏️ Write</button>
+      <button data-a="mode" data-m="draw" title="Draw over the page">🎨 Draw</button>
+      <button data-a="stickerPanel" title="Add stickers">🌸 Stickers</button>
+    </div>
+    <div id="drawbar" hidden>
+      <button data-a="tool" data-t="pen" title="Pen">🖊️</button>
+      <button data-a="tool" data-t="pencil" title="Pencil">✏️</button>
+      <button data-a="tool" data-t="marker" title="Highlighter">🖍️</button>
+      <button data-a="tool" data-t="eraser" title="Eraser">🧽</button>
+      <span id="swatches"></span>
+      <input type="color" id="pen" value="#c2476f" title="Custom color" aria-label="Custom color">
+      <input type="range" id="size" min="1" max="20" value="3" title="Brush thickness" aria-label="Brush thickness">
+      <button data-a="undo" title="Undo">↶</button>
+      <button data-a="redo" title="Redo">↷</button>
+      <button data-a="clearDraw" title="Clear drawing">🗑️</button>
+      <button data-a="png" title="Download drawing as PNG">⬇️ PNG</button>
+    </div>
+  </div>
+
+  <div id="stickerPanel" class="pop" hidden></div>
+  <div id="stickerBar" class="pop" hidden>
+    <button data-a="sk" data-op="big" title="Bigger">➕</button>
+    <button data-a="sk" data-op="small" title="Smaller">➖</button>
+    <button data-a="sk" data-op="left" title="Rotate left">⟲</button>
+    <button data-a="sk" data-op="right" title="Rotate right">⟳</button>
+    <button data-a="sk" data-op="del" title="Delete sticker">🗑️</button>
+    <button data-a="sk" data-op="done" title="Done">✓</button>
+  </div>
+
+  <div id="modal" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="printRoot"></div>
+  <noscript>This planner needs JavaScript turned on.</noscript>
+  <script src="script.js"></script>
+</body>
+</html>
