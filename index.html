@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="My 2027 Story">
+  <meta name="theme-color" content="#ffd6e5">
   <title>My 2027 Story — A Digital Planner</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -17,7 +20,7 @@
       <span id="saved" role="status">✓ Saved</span>
       <select id="quick" title="Quick menu" aria-label="Quick menu"></select>
       <form id="searchForm" role="search">
-        <input id="q" type="search" placeholder="Search notes, goals, tasks" aria-label="Search">
+        <input id="q" type="search" placeholder="Search tasks, notes, goals" aria-label="Search">
         <button title="Search">🔍</button>
       </form>
       <button data-a="go" data-to="settings" title="Settings and backup" aria-label="Settings">⚙️</button>
@@ -35,7 +38,7 @@
 
   <div id="tools">
     <div id="modes" role="group" aria-label="Mode">
-      <button data-a="mode" data-m="view" title="Browse: scroll and tap without typing">✋ Browse</button>
+      <button data-a="mode" data-m="view" title="Browse: scroll and tick without the keyboard">✋ Browse</button>
       <button data-a="mode" data-m="write" title="Write and type on the page">✏️ Write</button>
       <button data-a="mode" data-m="draw" title="Draw over the page">🎨 Draw</button>
       <button data-a="stickerPanel" title="Add stickers">🌸 Stickers</button>
@@ -69,6 +72,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="printRoot"></div>
   <noscript>This planner needs JavaScript turned on.</noscript>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>
